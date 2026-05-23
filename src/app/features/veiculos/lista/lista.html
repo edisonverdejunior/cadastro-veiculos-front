@@ -1,0 +1,264 @@
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h2 class="fw-bold mb-0">
+      <i class="bi bi-car-front me-2 text-primary"></i>Veículos
+    </h2>
+    <div class="d-flex gap-2">
+      <button
+        class="btn"
+        [class.btn-outline-secondary]="!buscaAberta()"
+        [class.btn-secondary]="buscaAberta()"
+        (click)="buscaAberta.set(!buscaAberta())"
+        title="Buscar"
+      >
+        <i class="bi bi-search me-1"></i>Buscar
+        <i class="bi bi-chevron-down ms-1 filtro-chevron" [class.rotacionado]="buscaAberta()"></i>
+        @if (filtroAtivo()) {
+          <span class="badge bg-warning text-dark ms-1">ativo</span>
+        }
+      </button>
+      <a routerLink="/veiculos/novo" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-2"></i>Novo Veículo
+      </a>
+    </div>
+  </div>
+
+  <div class="filtro-wrapper" [class.aberto]="buscaAberta()">
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h6 class="card-title fw-semibold mb-3">
+          <i class="bi bi-funnel me-2 text-secondary"></i>Filtros de busca
+        </h6>
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <label class="form-label small fw-semibold">Descrição</label>
+            <input
+              type="text"
+              class="form-control"
+              placeholder="Buscar por descrição..."
+              [(ngModel)]="filtro.descricao"
+              (keyup.enter)="pesquisar()"
+            />
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label small fw-semibold">Marca</label>
+            <select class="form-select" [(ngModel)]="filtro.marca">
+              <option [ngValue]="undefined">Todas as marcas</option>
+              @for (m of marcas; track m.id) {
+                <option [ngValue]="m.id">{{ m.nome }}</option>
+              }
+            </select>
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label small fw-semibold">Modelo</label>
+            <input
+              type="text"
+              class="form-control"
+              placeholder="Buscar por modelo..."
+              [(ngModel)]="filtro.modelo"
+              (keyup.enter)="pesquisar()"
+            />
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label small fw-semibold">Opcionais</label>
+            <input
+              type="text"
+              class="form-control"
+              placeholder="Buscar por opcionais..."
+              [(ngModel)]="filtro.opcionais"
+              (keyup.enter)="pesquisar()"
+            />
+          </div>
+        </div>
+        <div class="d-flex gap-2 mt-3 justify-content-end">
+          @if (filtroAtivo()) {
+            <button class="btn btn-outline-secondary" (click)="limparFiltro()">
+              <i class="bi bi-x-circle me-1"></i>Limpar filtros
+            </button>
+          }
+          <button class="btn btn-primary" (click)="pesquisar()">
+            <i class="bi bi-search me-1"></i>Buscar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  @if (filtroAtivo()) {
+    <div class="alert alert-info py-2 d-flex align-items-center gap-2 mb-3">
+      <i class="bi bi-funnel-fill"></i>
+      <span>Exibindo resultados filtrados.</span>
+      <button class="btn btn-sm btn-outline-secondary ms-auto" (click)="limparFiltro()">
+        <i class="bi bi-x me-1"></i>Limpar
+      </button>
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary"></div>
+      <p class="mt-2 text-muted">Carregando veículos...</p>
+    </div>
+  } @else if (error()) {
+    <div class="alert alert-danger">
+      <i class="bi bi-exclamation-triangle me-2"></i>{{ error() }}
+      <button class="btn btn-sm btn-outline-danger ms-3" (click)="filtroAtivo() ? pesquisar() : carregar()">Tentar novamente</button>
+    </div>
+  } @else if (veiculos().length === 0) {
+    <div class="card border-dashed text-center py-5">
+      <div class="card-body">
+        @if (filtroAtivo()) {
+          <i class="bi bi-search text-muted" style="font-size: 3rem;"></i>
+          <p class="text-muted mt-2">Nenhum veículo encontrado com os filtros aplicados.</p>
+          <button class="btn btn-outline-secondary" (click)="limparFiltro()">
+            <i class="bi bi-x-circle me-1"></i>Limpar filtros
+          </button>
+        } @else {
+          <i class="bi bi-car-front text-muted" style="font-size: 3rem;"></i>
+          <p class="text-muted mt-2">Nenhum veículo cadastrado.</p>
+          <a routerLink="/veiculos/novo" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-2"></i>Cadastrar primeiro veículo
+          </a>
+        }
+      </div>
+    </div>
+  } @else {
+    <!-- Tabela desktop -->
+    <div class="card shadow-sm d-none d-md-block">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Descrição</th>
+              <th>Marca</th>
+              <th>Modelo</th>
+              <th>Opcionais</th>
+              <th>Valor</th>
+              <th class="text-center">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (v of veiculos(); track v.id) {
+              <tr>
+                <td class="align-middle">{{ v.descricao }}</td>
+                <td class="align-middle">
+                  <span class="badge bg-secondary">{{ getNomeMarca(v.marca) }}</span>
+                </td>
+                <td class="align-middle">{{ v.modelo }}</td>
+                <td class="align-middle text-muted small">{{ v.opcionais || '-' }}</td>
+                <td class="align-middle">
+                  @if (v.valor != null) {
+                    {{ v.valor | currency: 'BRL' }}
+                  } @else {
+                    <span class="text-muted">-</span>
+                  }
+                </td>
+                <td class="align-middle text-center">
+                  <a
+                    [routerLink]="['/veiculos/editar', v.id]"
+                    class="btn btn-sm btn-outline-primary me-1"
+                    title="Editar"
+                  >
+                    <i class="bi bi-pencil"></i>
+                  </a>
+                  <button
+                    class="btn btn-sm btn-outline-danger"
+                    (click)="excluir(v.id)"
+                    title="Excluir"
+                  >
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Cards mobile -->
+    <div class="d-md-none">
+      @for (v of veiculos(); track v.id) {
+        <div class="card shadow-sm mb-3">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <h6 class="card-title mb-0 fw-semibold">{{ v.descricao }}</h6>
+              <span class="badge bg-secondary ms-2 flex-shrink-0">{{ getNomeMarca(v.marca) }}</span>
+            </div>
+            <p class="text-muted small mb-1">
+              <i class="bi bi-car-front me-1"></i>{{ v.modelo }}
+            </p>
+            @if (v.opcionais) {
+              <p class="text-muted small mb-1">
+                <i class="bi bi-list-check me-1"></i>{{ v.opcionais }}
+              </p>
+            }
+            <p class="fw-semibold mb-3">
+              @if (v.valor != null) {
+                {{ v.valor | currency: 'BRL' }}
+              } @else {
+                <span class="text-muted small">Valor não informado</span>
+              }
+            </p>
+            <div class="d-flex gap-2">
+              <a [routerLink]="['/veiculos/editar', v.id]" class="btn btn-outline-primary flex-fill">
+                <i class="bi bi-pencil me-1"></i>Editar
+              </a>
+              <button class="btn btn-outline-danger flex-fill" (click)="excluir(v.id)">
+                <i class="bi bi-trash me-1"></i>Excluir
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <p class="text-muted small mt-2">{{ veiculos().length }} veículo(s) encontrado(s).</p>
+  }
+</div>
+
+@if (modalVisible()) {
+  <div class="modal-overlay" (click)="cancelarExclusao()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-icon">
+        <i class="bi bi-trash3"></i>
+      </div>
+      <h5 class="modal-titulo">Excluir veículo</h5>
+      <p class="modal-mensagem">Tem certeza que deseja excluir este veículo? Esta ação não poderá ser desfeita.</p>
+      <div class="modal-acoes">
+        <button class="btn-modal-cancelar" (click)="cancelarExclusao()">Cancelar</button>
+        <button class="btn-modal-confirmar" (click)="confirmarExclusao()">
+          <i class="bi bi-trash3 me-1"></i>Sim, excluir
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (resultadoExclusao()) {
+  <div class="modal-overlay" (click)="resultadoExclusao() === 'erro' && fecharResultado()">
+    <div
+      class="modal-card"
+      [class.modal-card--sucesso]="resultadoExclusao() === 'sucesso'"
+      [class.modal-card--erro]="resultadoExclusao() === 'erro'"
+      (click)="$event.stopPropagation()"
+    >
+      @if (resultadoExclusao() === 'sucesso') {
+        <div class="modal-icon modal-icon--sucesso">
+          <i class="bi bi-check-lg resultado-icone"></i>
+        </div>
+        <h5 class="modal-titulo">Veículo excluído</h5>
+        <p class="modal-mensagem">O veículo foi removido com sucesso.</p>
+      } @else {
+        <div class="modal-icon modal-icon--erro">
+          <i class="bi bi-x-lg resultado-icone"></i>
+        </div>
+        <h5 class="modal-titulo">Falha ao excluir</h5>
+        <p class="modal-mensagem">Não foi possível excluir o veículo. Tente novamente.</p>
+        <div class="modal-acoes">
+          <button class="btn-modal-cancelar" style="flex: none; padding: 0.6rem 2rem;" (click)="fecharResultado()">Fechar</button>
+        </div>
+      }
+    </div>
+  </div>
+}
