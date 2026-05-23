@@ -235,30 +235,3 @@
   </div>
 }
 
-@if (resultadoExclusao()) {
-  <div class="modal-overlay" (click)="resultadoExclusao() === 'erro' && fecharResultado()">
-    <div
-      class="modal-card"
-      [class.modal-card--sucesso]="resultadoExclusao() === 'sucesso'"
-      [class.modal-card--erro]="resultadoExclusao() === 'erro'"
-      (click)="$event.stopPropagation()"
-    >
-      @if (resultadoExclusao() === 'sucesso') {
-        <div class="modal-icon modal-icon--sucesso">
-          <i class="bi bi-check-lg resultado-icone"></i>
-        </div>
-        <h5 class="modal-titulo">Veículo excluído</h5>
-        <p class="modal-mensagem">O veículo foi removido com sucesso.</p>
-      } @else {
-        <div class="modal-icon modal-icon--erro">
-          <i class="bi bi-x-lg resultado-icone"></i>
-        </div>
-        <h5 class="modal-titulo">Falha ao excluir</h5>
-        <p class="modal-mensagem">Não foi possível excluir o veículo. Tente novamente.</p>
-        <div class="modal-acoes">
-          <button class="btn-modal-cancelar" style="flex: none; padding: 0.6rem 2rem;" (click)="fecharResultado()">Fechar</button>
-        </div>
-      }
-    </div>
-  </div>
-}

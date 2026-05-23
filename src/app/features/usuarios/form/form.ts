@@ -2,6 +2,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { UsuarioService } from '../../../core/services/usuario.service';
+import { NotificacaoService } from '../../../core/services/notificacao.service';
 
 @Component({
   selector: 'app-usuarios-form',
@@ -12,6 +13,7 @@ import { UsuarioService } from '../../../core/services/usuario.service';
 export class UsuariosForm implements OnInit {
   private fb = inject(FormBuilder);
   private usuarioService = inject(UsuarioService);
+  private notificacao = inject(NotificacaoService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
 
@@ -54,9 +56,14 @@ export class UsuariosForm implements OnInit {
     const payload = { nome: this.form.value.nome! };
 
     this.usuarioService.atualizar(this.id()!, payload).subscribe({
-      next: () => this.router.navigate(['/usuarios']),
+      next: () => {
+        this.notificacao.sucesso('Usuário atualizado com sucesso.');
+        this.router.navigate(['/usuarios']);
+      },
       error: (err) => {
-        this.error.set(err.error?.detail || 'Erro ao salvar usuário.');
+        const mensagem = err.error?.detail || 'Erro ao salvar usuário.';
+        this.error.set(mensagem);
+        this.notificacao.erro(mensagem);
         this.loading.set(false);
       },
     });

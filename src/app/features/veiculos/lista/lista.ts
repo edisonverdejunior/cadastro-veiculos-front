@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { CurrencyPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { VeiculoService } from '../../../core/services/veiculo.service';
+import { NotificacaoService } from '../../../core/services/notificacao.service';
 import { ListarVeiculoResponse, MARCAS, BuscarVeiculoParams } from '../../../core/models/veiculo.model';
 
 @Component({
@@ -13,6 +14,7 @@ import { ListarVeiculoResponse, MARCAS, BuscarVeiculoParams } from '../../../cor
 })
 export class VeiculosLista implements OnInit {
   private veiculoService = inject(VeiculoService);
+  private notificacao = inject(NotificacaoService);
 
   veiculos = signal<ListarVeiculoResponse[]>([]);
   loading = signal(true);
@@ -20,8 +22,6 @@ export class VeiculosLista implements OnInit {
 
   modalVisible = signal(false);
   private idParaExcluir = signal<string | null>(null);
-
-  resultadoExclusao = signal<'sucesso' | 'erro' | null>(null);
 
   filtroAtivo = signal(false);
   buscaAberta = signal(false);
@@ -90,19 +90,16 @@ export class VeiculosLista implements OnInit {
     this.veiculoService.excluir(id).subscribe({
       next: () => {
         this.modalVisible.set(false);
-        this.resultadoExclusao.set('sucesso');
-        setTimeout(() => {
-          this.resultadoExclusao.set(null);
-          if (this.filtroAtivo()) {
-            this.pesquisar();
-          } else {
-            this.carregar();
-          }
-        }, 2000);
+        this.notificacao.sucesso('Veículo excluído com sucesso.');
+        if (this.filtroAtivo()) {
+          this.pesquisar();
+        } else {
+          this.carregar();
+        }
       },
       error: () => {
         this.modalVisible.set(false);
-        this.resultadoExclusao.set('erro');
+        this.notificacao.erro('Não foi possível excluir o veículo. Tente novamente.');
       },
     });
   }
@@ -110,9 +107,5 @@ export class VeiculosLista implements OnInit {
   cancelarExclusao(): void {
     this.modalVisible.set(false);
     this.idParaExcluir.set(null);
-  }
-
-  fecharResultado(): void {
-    this.resultadoExclusao.set(null);
   }
 }

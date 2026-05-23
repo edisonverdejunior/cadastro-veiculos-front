@@ -74,9 +74,6 @@
       </div>
       <h5 class="modal-titulo">Excluir usuário</h5>
       <p class="modal-mensagem">Tem certeza que deseja excluir este usuário? Esta ação não poderá ser desfeita.</p>
-      @if (modalErro()) {
-        <p class="modal-erro"><i class="bi bi-exclamation-circle me-1"></i>{{ modalErro() }}</p>
-      }
       <div class="modal-acoes">
         <button class="btn-modal-cancelar" (click)="cancelarExclusao()">Cancelar</button>
         <button class="btn-modal-confirmar" (click)="confirmarExclusao()">
