@@ -1,5 +1,6 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { UsuarioService } from '../../../core/services/usuario.service';
+import { NotificacaoService } from '../../../core/services/notificacao.service';
 import { ListarUsuarioResponse } from '../../../core/models/usuario.model';
 import { RouterLink } from '@angular/router';
 
@@ -11,13 +12,13 @@ import { RouterLink } from '@angular/router';
 })
 export class UsuariosLista implements OnInit {
   private usuarioService = inject(UsuarioService);
+  private notificacao = inject(NotificacaoService);
 
   usuarios = signal<ListarUsuarioResponse[]>([]);
   loading = signal(true);
   error = signal('');
 
   modalVisible = signal(false);
-  modalErro = signal('');
   private idParaExcluir = signal<string | null>(null);
 
   ngOnInit(): void {
@@ -40,7 +41,6 @@ export class UsuariosLista implements OnInit {
 
   excluir(id: string): void {
     this.idParaExcluir.set(id);
-    this.modalErro.set('');
     this.modalVisible.set(true);
   }
 
@@ -50,15 +50,18 @@ export class UsuariosLista implements OnInit {
     this.usuarioService.excluir(id).subscribe({
       next: () => {
         this.modalVisible.set(false);
+        this.notificacao.sucesso('Usuário excluído com sucesso.');
         this.carregar();
       },
-      error: () => this.modalErro.set('Erro ao excluir usuário. Tente novamente.'),
+      error: () => {
+        this.modalVisible.set(false);
+        this.notificacao.erro('Não foi possível excluir o usuário. Tente novamente.');
+      },
     });
   }
 
   cancelarExclusao(): void {
     this.modalVisible.set(false);
     this.idParaExcluir.set(null);
-    this.modalErro.set('');
   }
 }

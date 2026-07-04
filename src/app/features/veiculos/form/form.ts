@@ -2,7 +2,8 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { VeiculoService } from '../../../core/services/veiculo.service';
-import { MARCAS } from '../../../core/models/veiculo.model';
+import { NotificacaoService } from '../../../core/services/notificacao.service';
+import { CadastrarVeiculoRequest, MARCAS } from '../../../core/models/veiculo.model';
 
 @Component({
   selector: 'app-veiculos-form',
@@ -13,6 +14,7 @@ import { MARCAS } from '../../../core/models/veiculo.model';
 export class VeiculosForm implements OnInit {
   private fb = inject(FormBuilder);
   private veiculoService = inject(VeiculoService);
+  private notificacao = inject(NotificacaoService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
 
@@ -63,22 +65,30 @@ export class VeiculosForm implements OnInit {
     this.loading.set(true);
     this.error.set('');
 
-    const payload: any = {
-      descricao: this.form.value.descricao,
+    const payload: CadastrarVeiculoRequest = {
+      descricao: this.form.value.descricao!,
       marca: Number(this.form.value.marca),
-      modelo: this.form.value.modelo,
-      opcionais: this.form.value.opcionais || null,
-      valor: this.form.value.valor || null,
+      modelo: this.form.value.modelo!,
+      opcionais: this.form.value.opcionais || undefined,
+      valor: this.form.value.valor ?? undefined,
     };
 
-    const op$ = this.isEdicao
+    const editando = this.isEdicao;
+    const op$ = editando
       ? this.veiculoService.atualizar(this.id()!, payload)
       : this.veiculoService.criar(payload);
 
     op$.subscribe({
-      next: () => this.router.navigate(['/veiculos']),
+      next: () => {
+        this.notificacao.sucesso(
+          editando ? 'Veículo atualizado com sucesso.' : 'Veículo cadastrado com sucesso.',
+        );
+        this.router.navigate(['/veiculos']);
+      },
       error: (err) => {
-        this.error.set(err.error?.detail || 'Erro ao salvar veículo.');
+        const mensagem = err.error?.detail || 'Erro ao salvar veículo.';
+        this.error.set(mensagem);
+        this.notificacao.erro(mensagem);
         this.loading.set(false);
       },
     });
