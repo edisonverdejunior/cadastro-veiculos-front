@@ -27,7 +27,13 @@ export class Login {
     this.loading.set(true);
     this.error.set('');
     this.authService.login(this.form.value as any).subscribe({
-      next: () => this.router.navigate(['/veiculos']),
+      next: (response) => {
+        if (response.mfaRequired) {
+          this.router.navigate(['/mfa']);
+        } else {
+          this.router.navigate(['/veiculos']);
+        }
+      },
       error: (err) => {
         const mensagem =
           err?.error?.message ||

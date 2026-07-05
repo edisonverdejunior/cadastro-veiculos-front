@@ -14,6 +14,16 @@ export const routes: Routes = [
       import('./features/auth/cadastro/cadastro').then((m) => m.Cadastro),
   },
   {
+    path: 'mfa',
+    loadComponent: () => import('./features/auth/mfa/mfa').then((m) => m.Mfa),
+  },
+  {
+    path: 'configuracoes/seguranca',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/configuracoes/seguranca/seguranca').then((m) => m.Seguranca),
+  },
+  {
     path: 'veiculos',
     canActivate: [authGuard],
     loadComponent: () =>

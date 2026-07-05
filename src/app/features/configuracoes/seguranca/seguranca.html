@@ -1,0 +1,138 @@
+<div class="container py-4" style="max-width: 640px;">
+  <h4 class="fw-bold mb-1"><i class="bi bi-shield-lock me-2"></i>Segurança da conta</h4>
+  <p class="text-muted">Autenticação em duas etapas (MFA / TOTP)</p>
+
+  @if (loading()) {
+    <div class="text-center py-5">
+      <span class="spinner-border text-primary"></span>
+    </div>
+  } @else {
+    <!-- Códigos de recuperação (exibidos uma única vez) -->
+    @if (recoveryCodes(); as codes) {
+      <div class="alert alert-warning">
+        <h6 class="fw-bold"><i class="bi bi-key me-2"></i>Guarde seus códigos de recuperação</h6>
+        <p class="small mb-2">
+          Cada código pode ser usado uma única vez caso você perca o acesso ao aplicativo
+          autenticador. Eles <strong>não serão exibidos novamente</strong>.
+        </p>
+        <div class="row row-cols-2 g-1 font-monospace mb-2">
+          @for (code of codes; track code) {
+            <div class="col">{{ code }}</div>
+          }
+        </div>
+        <button class="btn btn-sm btn-outline-dark" (click)="copiarCodigos()">
+          <i class="bi bi-clipboard me-1"></i>Copiar códigos
+        </button>
+      </div>
+    }
+
+    @if (status()?.mfaEnabled) {
+      <!-- ===== MFA ATIVO ===== -->
+      <div class="card shadow-sm mb-3">
+        <div class="card-body">
+          <div class="d-flex align-items-center mb-2">
+            <span class="badge bg-success me-2"><i class="bi bi-check-circle me-1"></i>Ativo</span>
+            <span class="text-muted small">
+              {{ status()?.recoveryCodesRestantes }} código(s) de recuperação restante(s)
+            </span>
+          </div>
+          <p class="text-muted small mb-0">
+            Seu login exige o código do aplicativo autenticador. Para regerar os códigos de
+            recuperação ou desativar o MFA, confirme com um código atual.
+          </p>
+        </div>
+      </div>
+
+      <form [formGroup]="manageForm">
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Código do autenticador</label>
+          <input
+            type="text"
+            class="form-control"
+            formControlName="code"
+            placeholder="000000"
+            maxlength="11"
+          />
+        </div>
+        <div class="d-flex gap-2">
+          <button
+            class="btn btn-outline-primary"
+            (click)="regenerar()"
+            [disabled]="processando() || manageForm.invalid"
+          >
+            <i class="bi bi-arrow-repeat me-1"></i>Regerar códigos
+          </button>
+          <button
+            class="btn btn-outline-danger"
+            (click)="desativar()"
+            [disabled]="processando() || manageForm.invalid"
+          >
+            <i class="bi bi-shield-x me-1"></i>Desativar MFA
+          </button>
+        </div>
+      </form>
+    } @else if (setupSecret()) {
+      <!-- ===== ENROLLMENT EM ANDAMENTO ===== -->
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h6 class="fw-bold mb-3">1. Escaneie o QR Code</h6>
+          <p class="text-muted small">
+            Abra o Google Authenticator, Microsoft Authenticator ou Authy e escaneie o código:
+          </p>
+          <div class="text-center mb-3">
+            @if (qrCodeDataUrl(); as qr) {
+              <img [src]="qr" alt="QR Code MFA" class="border rounded" />
+            }
+          </div>
+          <p class="text-muted small mb-1">Ou insira a chave manualmente:</p>
+          <code class="d-block bg-light p-2 rounded mb-3 text-break">{{ setupSecret() }}</code>
+
+          <h6 class="fw-bold mb-2">2. Confirme com o código gerado</h6>
+          <form [formGroup]="enrollForm" (ngSubmit)="confirmarAtivacao()">
+            <div class="input-group mb-3">
+              <input
+                type="text"
+                class="form-control"
+                formControlName="code"
+                placeholder="000000"
+                maxlength="6"
+                autocomplete="one-time-code"
+              />
+              <button
+                type="submit"
+                class="btn btn-primary"
+                [disabled]="processando() || enrollForm.invalid"
+              >
+                <i class="bi bi-check2-circle me-1"></i>Ativar
+              </button>
+            </div>
+          </form>
+          <button class="btn btn-link btn-sm text-muted text-decoration-none p-0" (click)="cancelarCadastro()">
+            Cancelar
+          </button>
+        </div>
+      </div>
+    } @else {
+      <!-- ===== MFA INATIVO ===== -->
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <div class="d-flex align-items-center mb-2">
+            <span class="badge bg-secondary me-2"><i class="bi bi-shield-slash me-1"></i>Inativo</span>
+          </div>
+          <p class="text-muted small">
+            Adicione uma camada extra de proteção exigindo um código temporário do seu aplicativo
+            autenticador a cada login.
+          </p>
+          <button class="btn btn-primary" (click)="iniciarCadastro()" [disabled]="processando()">
+            @if (processando()) {
+              <span class="spinner-border spinner-border-sm me-2"></span>
+            } @else {
+              <i class="bi bi-shield-plus me-1"></i>
+            }
+            Ativar MFA
+          </button>
+        </div>
+      </div>
+    }
+  }
+</div>

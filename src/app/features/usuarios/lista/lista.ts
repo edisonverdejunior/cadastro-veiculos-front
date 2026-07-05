@@ -64,4 +64,17 @@ export class UsuariosLista implements OnInit {
     this.modalVisible.set(false);
     this.idParaExcluir.set(null);
   }
+
+  resetarMfa(id: string): void {
+    this.usuarioService.resetarMfa(id).subscribe({
+      next: () => this.notificacao.sucesso('MFA do usuário resetado. Ele poderá cadastrar novamente.'),
+      error: (err) => {
+        const msg =
+          err?.status === 403
+            ? 'Apenas o administrador pode resetar o MFA de outro usuário.'
+            : 'Não foi possível resetar o MFA.';
+        this.notificacao.erro(msg);
+      },
+    });
+  }
 }

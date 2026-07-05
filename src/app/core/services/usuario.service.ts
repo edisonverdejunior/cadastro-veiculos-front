@@ -35,4 +35,9 @@ export class UsuarioService {
   excluir(id: string): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
   }
+
+  /** Reset administrativo de MFA (permitido apenas ao usuário "admin"). */
+  resetarMfa(id: string): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/${id}/mfa/reset`, {});
+  }
 }

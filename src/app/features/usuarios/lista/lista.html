@@ -49,6 +49,13 @@
                     <i class="bi bi-pencil"></i>
                   </a>
                   <button
+                    class="btn btn-sm btn-outline-warning me-1"
+                    (click)="resetarMfa(u.id)"
+                    title="Resetar MFA"
+                  >
+                    <i class="bi bi-shield-slash"></i>
+                  </button>
+                  <button
                     class="btn btn-sm btn-outline-danger"
                     (click)="excluir(u.id)"
                     title="Excluir"
